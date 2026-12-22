@@ -44,6 +44,8 @@
 	box-sizing: border-box;
 }
 
+/* Marks are made of the text color: SillyTavern's --white20a and --white30a are not seen on a light theme */
+
 /* The header stays, only the list is scrolled */
 .lbm_header {
 	display: flex;
@@ -52,7 +54,7 @@
 	justify-content: space-between;
 	gap: 8px;
 	padding: 0 4px 6px;
-	border-bottom: 1px solid var(--white30a);
+	border-bottom: 1px solid color-mix(in srgb, var(--SmartThemeBodyColor) 30%, transparent);
 }
 
 #lorebook_monitor .lbm_close {
@@ -93,7 +95,7 @@
 }
 
 #lorebook_monitor .lbm_switch button[aria-pressed="true"] {
-	background: var(--white30a);
+	background: color-mix(in srgb, var(--SmartThemeBodyColor) 30%, transparent);
 	opacity: 1;
 }
 
@@ -160,7 +162,7 @@
 
 #lorebook_monitor .lbm_entry:hover,
 .lbm_constant summary:hover {
-	background: var(--white20a);
+	background: color-mix(in srgb, var(--SmartThemeBodyColor) 20%, transparent);
 }
 
 .lbm_reason {

@@ -2,7 +2,7 @@
 
 SillyTavern extension. Shows which lorebook (World Info) entries went into the last request, and **why** each of them was activated.
 
-Version **1.2.2** ([changelog](CHANGELOG.md))
+Version **1.2.3** ([changelog](CHANGELOG.md))
 
 ## AI Disclaimer
 

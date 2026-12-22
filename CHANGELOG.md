@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- Fixed: with light theme colors, the entry under the mouse, the chosen "Book / Position" button and the line under the header were almost invisible. They now take their color from the text color of the theme.
+
 ## 1.2.2
 
 - Fixed: in a window narrower than about 1400 px, or with a wider chat, the list covered the left part of the lorebook editor. It now becomes narrower to fit beside the chat.
