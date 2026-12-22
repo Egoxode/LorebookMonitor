@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed: on a phone, opening an entry could shift the whole SillyTavern page up until a reload.
+- Fixed: the title of the opened entry could be hidden under the top edge of the editor. The entry is now placed at the top of the editor.
+
 ## 1.1.0
 
 - Tokens of every entry and their total.

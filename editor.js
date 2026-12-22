@@ -22,6 +22,27 @@ function pagesToTry(entries, uid, pageSize) {
 	return [expected, ...all.filter((page) => page !== expected)];
 }
 
+/** The drawer and the entry unfold with an animation; until its end there is not enough room to scroll. */
+async function unfolded(...elements) {
+	let last;
+	await waitFor(() => {
+		const now = elements.map((el) => el.offsetHeight).join();
+		const same = now === last;
+		last = now;
+		return same;
+	});
+}
+
+/**
+ * Puts the entry at the top of the editor. Not scrollIntoView(): on a phone it moves the page as well, and
+ * SillyTavern's page cannot be scrolled back by hand.
+ */
+function scrollEditorTo(row, editor) {
+	for (let box = row.parentElement; box && editor.contains(box); box = box.parentElement) {
+		box.scrollTop += row.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop;
+	}
+}
+
 let opening = false;
 
 export async function openEntry(world, entryUid) {
@@ -55,7 +76,9 @@ export async function openEntry(world, entryUid) {
 		const row = list.find(`.world_entry[uid="${uid}"]`);
 		if (!row.length) throw new Error('The editor does not show this entry.');
 		row.find('.inline-drawer-toggle').first().trigger('click');
-		row[0].scrollIntoView({ block: 'center' });
+		const editor = document.getElementById('WorldInfo');
+		await unfolded(editor, row[0]);
+		scrollEditorTo(row[0], editor);
 		flashHighlight(row);
 	} finally {
 		opening = false;
