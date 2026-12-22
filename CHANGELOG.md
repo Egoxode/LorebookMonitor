@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- The matched keyword is marked as `key: Dragon`. Without it, a keyword that is the same as the title looked like a second title.
+
 ## 1.2.0
 
 - The floating icon is gone. The list is opened from the magic wand menu next to the message box, and only while a chat is open.

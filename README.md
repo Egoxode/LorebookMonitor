@@ -2,7 +2,7 @@
 
 SillyTavern extension. Shows which lorebook (World Info) entries went into the last request, and **why** each of them was activated.
 
-Version **1.2.0** ([changelog](CHANGELOG.md))
+Version **1.2.1** ([changelog](CHANGELOG.md))
 
 ## AI Disclaimer
 
@@ -36,7 +36,7 @@ Open a chat, press the **magic wand** next to the message box and choose **Loreb
 Every entry shows:
 
 - the reason:
-  - the keyword that matched, with the secondary keywords and their logic: `dragon AND ANY fire`;
+  - the keyword that matched, with the secondary keywords and their logic: `key: dragon AND ANY fire`;
   - `constant`, `sticky` or `@@activate`;
   - `vector search or another extension`;
   - `key unknown` if SillyTavern did not report the keyword in a form this extension knows;

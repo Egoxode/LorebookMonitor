@@ -44,8 +44,8 @@ export function entryPlace(entry) {
 export function reasonText(reason) {
 	switch (reason.type) {
 		case 'key': {
-			if (!reason.logic) return reason.key;
-			return `${reason.key} ${reason.logic} ${reason.secondary.join(', ')}`;
+			if (!reason.logic) return `key: ${reason.key}`;
+			return `key: ${reason.key} ${reason.logic} ${reason.secondary.join(', ')}`;
 		}
 		case 'constant': return 'constant';
 		case 'sticky': return 'sticky';

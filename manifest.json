@@ -6,7 +6,7 @@
 	"js": "index.js",
 	"css": "style.css",
 	"author": "Egoxode",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"homePage": "https://github.com/Egoxode/LorebookMonitor",
 	"auto_update": true,
 	"minimum_client_version": "1.19.0"
