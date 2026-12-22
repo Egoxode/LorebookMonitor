@@ -133,6 +133,18 @@ export function tokenTotal(items, counts) {
 	return total;
 }
 
+const MIN_PANEL_WIDTH = 240;
+
+/**
+ * Width that the panel may take beside the chat.
+ * @param {{left: number}} form the message box
+ * @returns {number | null} null if there is no room for a readable panel
+ */
+export function roomBeside(form, gap = 6) {
+	const room = form.left - 2 * gap;
+	return room >= MIN_PANEL_WIDTH ? room : null;
+}
+
 /**
  * Where to put the panel: above the message box; beside the chat if there is room, else over its left part.
  * @param {{left: number, top: number}} form the message box

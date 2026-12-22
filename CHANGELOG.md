@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2
+
+- Fixed: in a window narrower than about 1400 px, or with a wider chat, the list covered the left part of the lorebook editor. It now becomes narrower to fit beside the chat.
+- If there is no room beside the chat even for a narrow list, it closes when you click an entry, as it already did on a phone.
+
 ## 1.2.1
 
 - The matched keyword is marked as `key: Dragon`. Without it, a keyword that is the same as the title looked like a second title.

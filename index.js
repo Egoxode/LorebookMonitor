@@ -2,12 +2,11 @@
 // Shows which lorebook entries went into the last request and why. Nothing is written into chats.
 import { startMonitor } from './monitor.js';
 import {
-	REASON_ICONS, bookSections, entryPlace, entryTitle, groupByBook, groupByPlace, placePanel, reasonText, tokenTotal,
+	REASON_ICONS, bookSections, entryPlace, entryTitle, groupByBook, groupByPlace, placePanel, reasonText, roomBeside, tokenTotal,
 } from './entries.js';
 import { openEntry } from './editor.js';
 
 const MODULE = 'LorebookMonitor';
-const NARROW_SCREEN = 1000; // SillyTavern's own limit for the mobile layout
 
 const context = () => SillyTavern.getContext();
 
@@ -36,9 +35,11 @@ const plural = (n) => (n === 1 ? '1 entry' : `${n} entries`);
 
 // ---------------------------------------------------------------- panel
 
+const messageBox = () => document.getElementById('send_form').getBoundingClientRect();
+
 async function onEntryClick(entry) {
-	// On a phone the editor takes the whole screen and the panel would cover it
-	if (window.innerWidth <= NARROW_SCREEN) togglePanel(false);
+	// The editor is as wide as the chat: a panel that does not fit beside the chat (always so on a phone) would cover it
+	if (roomBeside(messageBox()) === null) togglePanel(false);
 	try {
 		await openEntry(entry.world, entry.uid);
 	} catch (err) {
@@ -182,7 +183,9 @@ function buildPanel() {
 
 function movePanel() {
 	if (panel.hidden) return;
-	const form = document.getElementById('send_form').getBoundingClientRect();
+	const form = messageBox();
+	const room = roomBeside(form);
+	panel.style.maxWidth = room === null ? '' : `${room}px`; // before measuring: a narrower panel is higher
 	const { left, top } = placePanel(form, { width: panel.offsetWidth, height: panel.offsetHeight });
 	panel.style.left = `${left}px`;
 	panel.style.top = `${top}px`;
