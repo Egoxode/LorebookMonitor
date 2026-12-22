@@ -1,0 +1,61 @@
+# Lorebook Monitor
+
+SillyTavern extension. Shows which lorebook (World Info) entries went into the last request, and **why** each of them was activated.
+
+Version **1.0.1** ([changelog](CHANGELOG.md))
+
+## AI Disclaimer
+
+This extension was made with an AI assistant. Read the code before you rely on it.
+
+## Install
+
+Needs SillyTavern **1.19.0** or newer.
+
+1. In SillyTavern open **Extensions → Install Extension**.
+2. Paste:
+
+```
+https://github.com/Egoxode/LorebookMonitor
+```
+
+3. Reload the page.
+
+Or copy the `LorebookMonitor` folder into `SillyTavern/data/<user>/extensions/` and reload the page.
+
+## Usage
+
+A book icon appears at the bottom left. The number on it is the count of entries activated for the last request, including the ones under **Not inserted**.
+
+- **Click** the icon to open or close the list.
+- **Drag** the icon to any place in the window. The place is remembered.
+- **Click an entry** to open it in SillyTavern's lorebook editor. Hover over it to read its text.
+- **By book / By position** switches the grouping.
+
+Every entry shows:
+
+- the reason:
+  - the keyword that matched, with the secondary keywords and their logic: `dragon AND ANY fire`;
+  - `constant`, `sticky` or `@@activate`;
+  - `vector search or another extension`;
+  - `key unknown` if SillyTavern did not report the keyword in a form this extension knows;
+- where the text goes in the prompt, for example `@ Depth 4, System`;
+- `loop 2` and higher if it was activated by a later scan loop (recursion, for example).
+
+Two things worth a look:
+
+- **Did not fit into the World Info budget**: entries that matched but were left out. The number on the icon changes its color then.
+- **Not inserted**: the entry was activated, but SillyTavern does not put its text into the prompt, because the entry has no valid position or its outlet has no name.
+
+## Good to know
+
+- Only real requests are shown. The dry runs that SillyTavern makes to count tokens, and background requests of other extensions (`quiet`), are ignored.
+- The list is kept in memory only. Nothing is written into your chats. After a page reload or in another chat the list is empty until the next reply.
+- Entries around the Author's Note are sent only while the Author's Note itself is on. The list does not check that.
+- SillyTavern reports the matched keyword only in the browser console, so `console.debug` is watched while a request is being scanned and put back right after.
+
+## License
+
+MIT. See `LICENSE`.
+
+The idea comes from [WorldInfo Info](https://github.com/LenAnderson/SillyTavern-WorldInfoInfo) by LenAnderson and its fork by [aikohanasaki](https://github.com/aikohanasaki/SillyTavern-WorldInfoInfo). This is a separate implementation with no code from it.

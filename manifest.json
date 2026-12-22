@@ -1,0 +1,13 @@
+{
+	"display_name": "Lorebook Monitor",
+	"loading_order": 200,
+	"requires": [],
+	"optional": [],
+	"js": "index.js",
+	"css": "style.css",
+	"author": "Egoxode",
+	"version": "1.0.1",
+	"homePage": "https://github.com/Egoxode/LorebookMonitor",
+	"auto_update": true,
+	"minimum_client_version": "1.19.0"
+}

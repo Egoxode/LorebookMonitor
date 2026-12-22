@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.1
+
+- The panel says "6 entries activated" instead of "6 entries in the last request": the number includes entries that SillyTavern inserts nowhere.
+
+## 1.0.0
+
+First release.
+
+- List of the lorebook entries that went into the last request, grouped by book or by position in the prompt.
+- The reason for every entry: matched keywords with their logic, constant, sticky, `@@activate`, another extension; and the scan loop.
+- Entries that did not fit into the World Info budget, and entries that SillyTavern inserts nowhere.
+- Click an entry to open it in SillyTavern's lorebook editor.
+- Draggable icon with the number of entries.
