@@ -1,7 +1,9 @@
 // Lorebook Monitor - SillyTavern extension.
 // Shows which lorebook entries went into the last request and why. Nothing is written into chats.
 import { startMonitor } from './monitor.js';
-import { REASON_ICONS, clamp, entryPlace, entryTitle, groupByBook, groupByPlace, placePanel, reasonText } from './entries.js';
+import {
+	REASON_ICONS, bookSections, clamp, entryPlace, entryTitle, groupByBook, groupByPlace, placePanel, reasonText, tokenTotal,
+} from './entries.js';
 import { openEntry } from './editor.js';
 
 const MODULE = 'LorebookMonitor';
@@ -11,7 +13,9 @@ const DRAG_START = 5; // px; a smaller movement is still a click
 const context = () => SillyTavern.getContext();
 
 let result = null; // { chatId, items, dropped } of the last request; lives only in memory
-let icon, badge, panel;
+const tokenCounts = new WeakMap(); // entry -> tokens
+const openConstants = new Set(); // books whose constant entries are unfolded
+let icon, badge, panel, summaryText, totalText, groupSwitch, list;
 
 function settings() {
 	const all = context().extensionSettings;
@@ -43,19 +47,63 @@ async function onEntryClick(entry) {
 	}
 }
 
-function entryRow({ entry, reason, loop }, groupBy) {
+/** @param {string[]} details what to write under the title */
+function entryRow({ entry, reason, loop }, details) {
 	const row = element('button', 'lbm_entry');
 	row.type = 'button';
 	row.title = entry.content || '(empty content)';
 
-	const details = [reasonText(reason), groupBy === 'book' ? entryPlace(entry).label : entry.world];
-	if (loop > 1) details.push(`loop ${loop}`);
-
+	const lines = loop > 1 ? [...details, `loop ${loop}`] : details;
 	const texts = element('span', 'lbm_texts');
-	texts.append(element('span', 'lbm_title', entryTitle(entry)), element('span', 'lbm_details', details.join(' · ')));
-	row.append(element('i', `lbm_reason fa-solid fa-fw ${REASON_ICONS[reason.type] ?? REASON_ICONS.unknown}`), texts);
+	texts.append(element('span', 'lbm_title', entryTitle(entry)));
+	if (lines.length) texts.append(element('span', 'lbm_details', lines.join(' · ')));
+	row.append(
+		element('i', `lbm_reason fa-solid fa-fw ${REASON_ICONS[reason.type] ?? REASON_ICONS.unknown}`),
+		texts,
+		element('span', 'lbm_tokens', tokenCounts.get(entry)),
+	);
 	row.addEventListener('click', () => onEntryClick(entry));
 	return row;
+}
+
+function bookGroup({ label, items }) {
+	const { place, triggered, constant } = bookSections(items);
+	const placeOf = ({ entry }) => (place ? [] : [entryPlace(entry).label]);
+	const nodes = [element('div', 'lbm_group', label)];
+	if (place) nodes.push(element('div', 'lbm_place', place));
+	nodes.push(...triggered.map((item) => entryRow(item, [reasonText(item.reason), ...placeOf(item)])));
+	if (constant.length) {
+		const fold = element('details', 'lbm_constant');
+		fold.open = openConstants.has(label);
+		const line = element('summary', '');
+		line.append(
+			element('span', 'lbm_constant_label', `Constant (${constant.length})`),
+			element('span', 'lbm_tokens', tokenTotal(constant, tokenCounts) ?? undefined),
+		);
+		fold.append(line, ...constant.map((item) => entryRow(item, placeOf(item))));
+		// Remembered on the click, before the browser changes "open": "toggle" comes later, when the list may be a new one
+		line.addEventListener('click', () => openConstants[fold.open ? 'delete' : 'add'](label));
+		fold.addEventListener('toggle', movePanel);
+		nodes.push(fold);
+	}
+	return nodes;
+}
+
+function placeGroup({ label, items }) {
+	return [element('div', 'lbm_group', label), ...items.map((item) => entryRow(item, [reasonText(item.reason), item.entry.world]))];
+}
+
+/** Only while the panel is open: on a phone the server is busy enough during a reply. */
+async function countTokens() {
+	if (panel.hidden || !result) return;
+	const counted = result;
+	const missing = [...result.items, ...result.dropped].map((item) => item.entry).filter((entry) => !tokenCounts.has(entry));
+	if (!missing.length) return;
+	// An entry whose count fails stays without a number
+	await Promise.allSettled(missing.map(async (entry) => {
+		tokenCounts.set(entry, await context().getTokenCountAsync(entry.content));
+	}));
+	if (result === counted) render();
 }
 
 function summary() {
@@ -73,32 +121,60 @@ function render() {
 	icon.title = `Lorebook Monitor: ${summary()}`;
 
 	const { groupBy } = settings();
-	const header = element('div', 'lbm_header');
-	header.append(element('span', 'lbm_summary', summary()));
-	if (count) {
-		const toggle = element('button', 'lbm_group_by', groupBy === 'book' ? 'By book' : 'By position');
-		toggle.type = 'button';
-		toggle.title = 'Switch grouping: by book or by position in the prompt';
-		toggle.addEventListener('click', () => {
-			settings().groupBy = groupBy === 'book' ? 'place' : 'book';
-			context().saveSettingsDebounced();
-			render();
-		});
-		header.append(toggle);
-	}
-	panel.replaceChildren(header);
+	const total = count ? tokenTotal(result.items, tokenCounts) : null;
+	summaryText.textContent = summary();
+	totalText.textContent = total === null ? '' : `~${total} tokens`;
+	groupSwitch.hidden = !count;
+	for (const button of groupSwitch.children) button.setAttribute('aria-pressed', String(button.value === groupBy));
 
-	const groups = groupBy === 'book' ? groupByBook(result?.items ?? []) : groupByPlace(result?.items ?? []);
-	for (const group of groups) {
-		panel.append(element('div', 'lbm_group', group.label), ...group.items.map((item) => entryRow(item, groupBy)));
-	}
+	const items = result?.items ?? [];
+	const nodes = groupBy === 'book' ? groupByBook(items).flatMap(bookGroup) : groupByPlace(items).flatMap(placeGroup);
 	if (dropped.length) {
-		panel.append(
+		nodes.push(
 			element('div', 'lbm_group lbm_dropped', `Did not fit into the World Info budget (${dropped.length})`),
-			...dropped.map((item) => entryRow(item, 'book')),
+			...dropped.map((item) => entryRow(item, [reasonText(item.reason), entryPlace(item.entry).label])),
 		);
 	}
+	const { scrollTop } = list;
+	list.replaceChildren(...nodes);
+	list.scrollTop = scrollTop;
 	movePanel();
+}
+
+function setGroupBy(value) {
+	settings().groupBy = value;
+	context().saveSettingsDebounced();
+	render();
+	list.scrollTop = 0;
+}
+
+function buildPanel() {
+	panel = element('div', '');
+	panel.id = 'lbm_panel';
+	panel.hidden = true;
+
+	summaryText = element('div', 'lbm_summary');
+	totalText = element('div', 'lbm_total');
+	totalText.title = 'Approximate: counted by SillyTavern, entry by entry';
+	const texts = element('div', '');
+	texts.append(summaryText, totalText);
+
+	groupSwitch = element('div', 'lbm_switch');
+	groupSwitch.setAttribute('role', 'group');
+	groupSwitch.setAttribute('aria-label', 'Group entries by');
+	for (const [value, text, title] of [['book', 'Book', 'Group by lorebook'], ['place', 'Position', 'Group by position in the prompt']]) {
+		const button = element('button', '', text);
+		button.type = 'button';
+		button.value = value;
+		button.title = title;
+		button.addEventListener('click', () => setGroupBy(value));
+		groupSwitch.append(button);
+	}
+
+	const header = element('div', 'lbm_header');
+	header.append(texts, groupSwitch);
+	list = element('div', 'lbm_list');
+	panel.append(header, list);
 }
 
 function movePanel() {
@@ -116,6 +192,7 @@ function togglePanel(open = panel.hidden) {
 	panel.hidden = !open;
 	icon.setAttribute('aria-expanded', String(open));
 	movePanel();
+	countTokens();
 }
 
 // ---------------------------------------------------------------- icon
@@ -179,10 +256,7 @@ function init() {
 	badge = element('span', 'lbm_badge');
 	icon.append(element('i', 'fa-solid fa-book-open'), badge);
 
-	panel = element('div', '');
-	panel.id = 'lbm_panel';
-	panel.hidden = true;
-
+	buildPanel();
 	root.append(icon, panel);
 	// SillyTavern closes an open drawer on any press outside it. Without this a click on an entry would first
 	// close the lorebook editor that it is about to use.
@@ -203,6 +277,7 @@ function init() {
 		onResult: ({ items, dropped }) => {
 			result = { chatId: context().getCurrentChatId(), items, dropped };
 			render();
+			countTokens();
 		},
 	});
 	eventSource.on(eventTypes.CHAT_CHANGED, (chatId) => {

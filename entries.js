@@ -3,7 +3,8 @@
 const DEFAULT_DEPTH = 4; // SillyTavern inserts an "@ Depth" entry without a depth at 4
 const DEFAULT_ORDER = 100;
 const ROLES = ['System', 'User', 'Assistant'];
-const NOT_INSERTED = { rank: 99, label: 'Not inserted: no valid position' };
+const NOWHERE = 99; // rank of the entries that SillyTavern inserts nowhere
+const NOT_INSERTED = { rank: NOWHERE, label: 'Not inserted: no valid position' };
 
 // entry.position -> place in the prompt. An entry with any other value (or without one) is activated,
 // but SillyTavern inserts its text nowhere.
@@ -35,7 +36,7 @@ export function entryPlace(entry) {
 		return { ...place, depth, label: `@ Depth ${depth}, ${ROLES[entry.role ?? 0] ?? ROLES[0]}` };
 	}
 	if (entry.position === 7) {
-		return entry.outletName ? { ...place, label: `Outlet ${entry.outletName}` } : { rank: 99, label: 'Not inserted: outlet has no name' };
+		return entry.outletName ? { ...place, label: `Outlet ${entry.outletName}` } : { rank: NOWHERE, label: 'Not inserted: outlet has no name' };
 	}
 	return place;
 }
@@ -100,6 +101,36 @@ export function groupByBook(items) {
 	return [...groupItems(inPromptOrder, (item) => item.entry.world)]
 		.map(([label, list]) => ({ label, items: list }))
 		.sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/**
+ * How one book is shown: constant entries apart from those that something has triggered.
+ * `place` is set if it is the same for the whole book, so that it is written once and not in every row.
+ */
+export function bookSections(items) {
+	const places = new Set(items.map((item) => entryPlace(item.entry).label));
+	const isConstant = (item) => item.reason.type === 'constant';
+	return {
+		place: places.size === 1 ? [...places][0] : null,
+		triggered: items.filter((item) => !isConstant(item)),
+		constant: items.filter(isConstant),
+	};
+}
+
+/**
+ * Tokens that the entries take in the prompt. Those that SillyTavern inserts nowhere take none.
+ * @param {{get: (entry: object) => number | undefined}} counts
+ * @returns {number | null} null while some entry has no count
+ */
+export function tokenTotal(items, counts) {
+	let total = 0;
+	for (const { entry } of items) {
+		if (entryPlace(entry).rank === NOWHERE) continue;
+		const count = counts.get(entry);
+		if (count === undefined) return null;
+		total += count;
+	}
+	return total;
 }
 
 /**

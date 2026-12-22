@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Tokens of every entry and their total.
+- Grouping by book: constant entries are folded into one line under the others, and a place that is the same for the whole book is written once.
+- The header stays in place while the list is scrolled.
+- The grouping button is now a switch, "Book / Position", that shows the current choice.
+
 ## 1.0.1
 
 - The panel says "6 entries activated" instead of "6 entries in the last request": the number includes entries that SillyTavern inserts nowhere.

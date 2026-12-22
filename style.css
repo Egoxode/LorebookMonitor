@@ -77,9 +77,10 @@
 /* ------------------------------------------------ panel */
 
 #lbm_panel {
+	display: flex;
+	flex-direction: column;
 	width: min(340px, calc(100vw - 12px));
 	max-height: 60vh;
-	overflow-y: auto;
 	padding: 8px;
 	border: 1px solid var(--SmartThemeBorderColor);
 	border-radius: 10px;
@@ -89,23 +90,47 @@
 	box-sizing: border-box;
 }
 
+/* The header stays, only the list is scrolled */
 .lbm_header {
 	display: flex;
+	flex-shrink: 0;
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	padding: 0 4px;
+	padding: 0 4px 6px;
+	border-bottom: 1px solid var(--white30a);
+}
+
+.lbm_list {
+	min-height: 0;
+	overflow-y: auto;
 }
 
 .lbm_summary {
 	opacity: 0.8;
 }
 
-#lorebook_monitor .lbm_group_by {
+.lbm_total {
+	font-size: 0.85em;
+	opacity: 0.7;
+}
+
+.lbm_switch {
+	display: flex;
 	flex-shrink: 0;
-	padding: 3px 8px;
+	overflow: hidden;
 	border: 1px solid var(--SmartThemeBorderColor);
 	border-radius: 5px;
+}
+
+#lorebook_monitor .lbm_switch button {
+	padding: 3px 8px;
+	opacity: 0.6;
+}
+
+#lorebook_monitor .lbm_switch button[aria-pressed="true"] {
+	background: var(--white30a);
+	opacity: 1;
 }
 
 .lbm_group {
@@ -113,6 +138,42 @@
 	padding: 0 4px;
 	font-weight: bold;
 	overflow-wrap: anywhere;
+}
+
+.lbm_place {
+	padding: 0 4px;
+	font-size: 0.85em;
+	opacity: 0.7;
+}
+
+.lbm_constant summary {
+	display: flex;
+	gap: 6px;
+	padding: 4px;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+/* "display: flex" removes the browser's own triangle; as wide as the icons of the entries */
+.lbm_constant summary::before {
+	content: "\25B8";
+	width: 1em;
+	flex-shrink: 0;
+	font-size: 1.25em; /* the same width as the icons, which are 1.25em */
+	line-height: 1;
+	text-align: center;
+}
+
+.lbm_constant[open] summary::before {
+	content: "\25BE";
+}
+
+.lbm_tokens {
+	flex-shrink: 0;
+	margin-inline-start: auto;
+	font-size: 0.85em;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.7;
 }
 
 .lbm_dropped {
@@ -130,7 +191,7 @@
 }
 
 #lorebook_monitor .lbm_entry:hover,
-#lorebook_monitor .lbm_group_by:hover {
+.lbm_constant summary:hover {
 	background: var(--white20a);
 }
 

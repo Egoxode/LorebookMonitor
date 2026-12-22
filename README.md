@@ -2,7 +2,7 @@
 
 SillyTavern extension. Shows which lorebook (World Info) entries went into the last request, and **why** each of them was activated.
 
-Version **1.0.1** ([changelog](CHANGELOG.md))
+Version **1.1.0** ([changelog](CHANGELOG.md))
 
 ## AI Disclaimer
 
@@ -30,7 +30,9 @@ A book icon appears at the bottom left. The number on it is the count of entries
 - **Click** the icon to open or close the list.
 - **Drag** the icon to any place in the window. The place is remembered.
 - **Click an entry** to open it in SillyTavern's lorebook editor. Hover over it to read its text.
-- **By book / By position** switches the grouping.
+- **Book / Position** switches the grouping:
+  - **Book**: entries that something has triggered come first, the constant ones are folded into one line. Click **Constant** to see them. If the whole book goes to one place in the prompt, the place is written once, under the name of the book.
+  - **Position**: all entries in the order of the prompt.
 
 Every entry shows:
 
@@ -40,7 +42,8 @@ Every entry shows:
   - `vector search or another extension`;
   - `key unknown` if SillyTavern did not report the keyword in a form this extension knows;
 - where the text goes in the prompt, for example `@ Depth 4, System`;
-- `loop 2` and higher if it was activated by a later scan loop (recursion, for example).
+- `loop 2` and higher if it was activated by a later scan loop (recursion, for example);
+- on the right, its size in tokens. The total is under the number of entries.
 
 Two things worth a look:
 
@@ -51,6 +54,7 @@ Two things worth a look:
 
 - Only real requests are shown. The dry runs that SillyTavern makes to count tokens, and background requests of other extensions (`quiet`), are ignored.
 - The list is kept in memory only. Nothing is written into your chats. After a page reload or in another chat the list is empty until the next reply.
+- Tokens are counted by SillyTavern, the same way as in its lorebook editor, and only while the list is open. The numbers are approximate: the tokenizer may differ from the one of your model, and regex scripts for World Info are not applied. The total leaves out the entries that did not fit or are not inserted.
 - Entries around the Author's Note are sent only while the Author's Note itself is on. The list does not check that.
 - SillyTavern reports the matched keyword only in the browser console, so `console.debug` is watched while a request is being scanned and put back right after.
 
