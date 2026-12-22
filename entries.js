@@ -134,26 +134,13 @@ export function tokenTotal(items, counts) {
 }
 
 /**
- * Where to put the panel so that it stays next to the icon and inside the window.
- * @param {{left: number, top: number, width: number, height: number}} icon
+ * Where to put the panel: above the message box; beside the chat if there is room, else over its left part.
+ * @param {{left: number, top: number}} form the message box
  * @param {{width: number, height: number}} panel
- * @param {{width: number, height: number}} view
  */
-export function placePanel(icon, panel, view, gap = 6) {
-	const right = icon.left + icon.width + gap;
-	const left = icon.left - gap - panel.width;
-	// Grow upwards from an icon in the lower half of the window, downwards from the upper half
-	const top = icon.top + icon.height / 2 > view.height / 2 ? icon.top + icon.height - panel.height : icon.top;
-	if (right + panel.width <= view.width) return { left: right, top: clamp(top, 0, view.height - panel.height) };
-	if (left >= 0) return { left, top: clamp(top, 0, view.height - panel.height) };
-	// Narrow screen: no room beside the icon, so above or below it
-	const above = icon.top - gap - panel.height;
+export function placePanel(form, panel, gap = 6) {
 	return {
-		left: clamp(icon.left, 0, view.width - panel.width),
-		top: above >= 0 ? above : clamp(icon.top + icon.height + gap, 0, view.height - panel.height),
+		left: Math.max(gap, form.left - gap - panel.width),
+		top: Math.max(0, form.top - gap - panel.height),
 	};
-}
-
-export function clamp(value, min, max) {
-	return Math.max(min, Math.min(value, max));
 }

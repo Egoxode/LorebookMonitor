@@ -2,7 +2,7 @@
 
 SillyTavern extension. Shows which lorebook (World Info) entries went into the last request, and **why** each of them was activated.
 
-Version **1.1.1** ([changelog](CHANGELOG.md))
+Version **1.2.0** ([changelog](CHANGELOG.md))
 
 ## AI Disclaimer
 
@@ -25,10 +25,9 @@ Or copy the `LorebookMonitor` folder into `SillyTavern/data/<user>/extensions/` 
 
 ## Usage
 
-A book icon appears at the bottom left. The number on it is the count of entries activated for the last request, including the ones under **Not inserted**.
+Open a chat, press the **magic wand** next to the message box and choose **Lorebook Monitor**. The number beside it is the count of entries activated for the last request, including the ones under **Not inserted**. While no chat is open, the item is not in the menu.
 
-- **Click** the icon to open or close the list.
-- **Drag** the icon to any place in the window. The place is remembered.
+- The same item, or the cross in the corner, closes the list.
 - **Click an entry** to open it in SillyTavern's lorebook editor. Hover over it to read its text.
 - **Book / Position** switches the grouping:
   - **Book**: entries that something has triggered come first, the constant ones are folded into one line. Click **Constant** to see them. If the whole book goes to one place in the prompt, the place is written once, under the name of the book.
@@ -47,7 +46,7 @@ Every entry shows:
 
 Two things worth a look:
 
-- **Did not fit into the World Info budget**: entries that matched but were left out. The number on the icon changes its color then.
+- **Did not fit into the World Info budget**: entries that matched but were left out. The number in the menu changes its color then.
 - **Not inserted**: the entry was activated, but SillyTavern does not put its text into the prompt, because the entry has no valid position or its outlet has no name.
 
 ## Good to know

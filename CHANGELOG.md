@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- The floating icon is gone. The list is opened from the magic wand menu next to the message box, and only while a chat is open.
+- The list has a cross to close it, and stays above the message box. In a wide window it is placed beside the chat and does not cover the lorebook editor.
+
 ## 1.1.1
 
 - Fixed: on a phone, opening an entry could shift the whole SillyTavern page up until a reload.

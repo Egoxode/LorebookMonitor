@@ -1,12 +1,5 @@
-/* Above the chat and SillyTavern's drawers (3000-3005), below its popups */
-#lbm_icon,
-#lbm_panel {
-	position: fixed;
-	z-index: 3500;
-	color: var(--SmartThemeBodyColor);
-}
-
-#lorebook_monitor [hidden] {
+#lorebook_monitor [hidden],
+#lbm_menu_box[hidden] {
 	display: none;
 }
 
@@ -24,59 +17,19 @@
 	outline-offset: -2px;
 }
 
-/* ------------------------------------------------ icon */
+/* ------------------------------------------------ menu */
 
-#lorebook_monitor #lbm_icon {
-	left: 4px;
-	bottom: 8px;
-	padding: 6px;
-	font-size: 22px;
-	line-height: 1;
-	opacity: 0.6;
-	touch-action: none;
-	filter: drop-shadow(0 0 3px var(--SmartThemeShadowColor));
-	transition: opacity 0.2s;
-}
-
-#lorebook_monitor #lbm_icon:hover,
-#lorebook_monitor #lbm_icon[aria-expanded="true"] {
-	opacity: 1;
-}
-
-.lbm_badge {
-	position: absolute;
-	right: 0;
-	bottom: 0;
-	min-width: 16px;
-	padding: 2px 4px;
-	border-radius: 8px;
-	background: var(--SmartThemeBodyColor);
-	color: var(--SmartThemeBlurTintColor);
-	font-size: 11px;
+#lbm_menu.lbm_warning .lbm_menu_count {
+	color: var(--SmartThemeQuoteColor);
 	font-weight: bold;
-	text-align: center;
-	box-sizing: border-box;
-}
-
-.lbm_warning .lbm_badge {
-	background: var(--SmartThemeQuoteColor);
-}
-
-/* On a phone the message box reaches the edge of the screen: stay above it and above the "previous variant" arrow of
-   the last message (100px + 36px of the icon itself).
-   Not "bottom": <html> has a transform in SillyTavern, so fixed elements are placed relative to <html>, and on a
-   narrow screen <html> has no height, because <body> is fixed there. */
-@media screen and (max-width: 1000px) {
-	#lorebook_monitor #lbm_icon {
-		top: calc(100vh - 136px);
-		top: calc(100dvh - 136px);
-		bottom: auto;
-	}
 }
 
 /* ------------------------------------------------ panel */
 
+/* Above the chat and SillyTavern's drawers (3000-3005), below its popups */
 #lbm_panel {
+	position: fixed;
+	z-index: 3500;
 	display: flex;
 	flex-direction: column;
 	width: min(340px, calc(100vw - 12px));
@@ -85,6 +38,7 @@
 	border: 1px solid var(--SmartThemeBorderColor);
 	border-radius: 10px;
 	background: var(--SmartThemeBlurTintColor);
+	color: var(--SmartThemeBodyColor);
 	box-shadow: 0 0 10px var(--SmartThemeShadowColor);
 	font-size: calc(var(--mainFontSize) * 0.9);
 	box-sizing: border-box;
@@ -101,9 +55,19 @@
 	border-bottom: 1px solid var(--white30a);
 }
 
+#lorebook_monitor .lbm_close {
+	flex-shrink: 0;
+	padding: 6px;
+	opacity: 0.7;
+}
+
 .lbm_list {
 	min-height: 0;
 	overflow-y: auto;
+}
+
+.lbm_counts {
+	margin-inline-end: auto;
 }
 
 .lbm_summary {
@@ -188,6 +152,10 @@
 	padding: 4px;
 	border-radius: 5px;
 	text-align: start;
+}
+
+#lorebook_monitor .lbm_close:hover {
+	opacity: 1;
 }
 
 #lorebook_monitor .lbm_entry:hover,

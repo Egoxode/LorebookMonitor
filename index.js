@@ -2,27 +2,26 @@
 // Shows which lorebook entries went into the last request and why. Nothing is written into chats.
 import { startMonitor } from './monitor.js';
 import {
-	REASON_ICONS, bookSections, clamp, entryPlace, entryTitle, groupByBook, groupByPlace, placePanel, reasonText, tokenTotal,
+	REASON_ICONS, bookSections, entryPlace, entryTitle, groupByBook, groupByPlace, placePanel, reasonText, tokenTotal,
 } from './entries.js';
 import { openEntry } from './editor.js';
 
 const MODULE = 'LorebookMonitor';
 const NARROW_SCREEN = 1000; // SillyTavern's own limit for the mobile layout
-const DRAG_START = 5; // px; a smaller movement is still a click
 
 const context = () => SillyTavern.getContext();
 
 let result = null; // { chatId, items, dropped } of the last request; lives only in memory
 const tokenCounts = new WeakMap(); // entry -> tokens
 const openConstants = new Set(); // books whose constant entries are unfolded
-let icon, badge, panel, summaryText, totalText, groupSwitch, list;
+let menuBox, menuItem, menuCount;
+let panel, summaryText, totalText, groupSwitch, list;
 
 function settings() {
 	const all = context().extensionSettings;
 	if (!all[MODULE] || typeof all[MODULE] !== 'object') all[MODULE] = {};
 	const own = all[MODULE];
 	if (!['book', 'place'].includes(own.groupBy)) own.groupBy = 'book';
-	if (!Number.isFinite(own.position?.left) || !Number.isFinite(own.position?.top)) own.position = null;
 	return own;
 }
 
@@ -115,10 +114,8 @@ function summary() {
 function render() {
 	const count = result?.items.length ?? 0;
 	const dropped = result?.dropped ?? [];
-	badge.textContent = String(count);
-	badge.hidden = !count && !dropped.length;
-	icon.classList.toggle('lbm_warning', dropped.length > 0);
-	icon.title = `Lorebook Monitor: ${summary()}`;
+	menuCount.textContent = count || dropped.length ? `(${count})` : '';
+	menuItem.classList.toggle('lbm_warning', dropped.length > 0);
 
 	const { groupBy } = settings();
 	const total = count ? tokenTotal(result.items, tokenCounts) : null;
@@ -156,7 +153,7 @@ function buildPanel() {
 	summaryText = element('div', 'lbm_summary');
 	totalText = element('div', 'lbm_total');
 	totalText.title = 'Approximate: counted by SillyTavern, entry by entry';
-	const texts = element('div', '');
+	const texts = element('div', 'lbm_counts');
 	texts.append(summaryText, totalText);
 
 	groupSwitch = element('div', 'lbm_switch');
@@ -171,76 +168,52 @@ function buildPanel() {
 		groupSwitch.append(button);
 	}
 
+	const close = element('button', 'lbm_close');
+	close.append(element('i', 'fa-solid fa-xmark'));
+	close.type = 'button';
+	close.title = 'Close';
+	close.addEventListener('click', () => togglePanel(false));
+
 	const header = element('div', 'lbm_header');
-	header.append(texts, groupSwitch);
+	header.append(texts, groupSwitch, close);
 	list = element('div', 'lbm_list');
 	panel.append(header, list);
 }
 
 function movePanel() {
 	if (panel.hidden) return;
-	const { left, top } = placePanel(
-		icon.getBoundingClientRect(),
-		{ width: panel.offsetWidth, height: panel.offsetHeight },
-		{ width: window.innerWidth, height: window.innerHeight },
-	);
+	const form = document.getElementById('send_form').getBoundingClientRect();
+	const { left, top } = placePanel(form, { width: panel.offsetWidth, height: panel.offsetHeight });
 	panel.style.left = `${left}px`;
 	panel.style.top = `${top}px`;
 }
 
 function togglePanel(open = panel.hidden) {
 	panel.hidden = !open;
-	icon.setAttribute('aria-expanded', String(open));
 	movePanel();
 	countTokens();
 }
 
-// ---------------------------------------------------------------- icon
+// ---------------------------------------------------------------- menu
 
-/** Puts the icon at the saved place, but never outside the window; the saved place itself is not changed. */
-function moveIcon(position = settings().position) {
-	if (position) {
-		icon.style.left = `${clamp(position.left, 0, window.innerWidth - icon.offsetWidth)}px`;
-		icon.style.top = `${clamp(position.top, 0, window.innerHeight - icon.offsetHeight)}px`;
-		icon.style.bottom = 'auto';
-	}
-	movePanel();
+/** An item of the magic wand menu. SillyTavern closes the menu itself after a click. */
+function buildMenuItem() {
+	menuBox = element('div', 'extension_container');
+	menuBox.id = 'lbm_menu_box';
+	menuItem = element('div', 'list-group-item flex-container flexGap5');
+	menuItem.id = 'lbm_menu';
+	menuItem.title = 'Show or hide the lorebook entries of the last request';
+	menuCount = element('span', 'lbm_menu_count');
+	menuItem.append(element('div', 'fa-solid fa-book-open extensionsMenuExtensionButton'), element('span', '', 'Lorebook Monitor'), menuCount);
+	menuItem.addEventListener('click', () => togglePanel());
+	menuBox.append(menuItem);
+	document.getElementById('extensionsMenu').append(menuBox);
 }
 
-function makeDraggable() {
-	let start = null; // { x, y, left, top } while the button is held
-	let dragged = false;
-
-	icon.addEventListener('pointerdown', (e) => {
-		if (e.button !== 0) return;
-		const { left, top } = icon.getBoundingClientRect();
-		start = { x: e.clientX, y: e.clientY, left, top };
-		dragged = false;
-		icon.setPointerCapture(e.pointerId);
-	});
-	icon.addEventListener('pointermove', (e) => {
-		if (!start) return;
-		const dx = e.clientX - start.x;
-		const dy = e.clientY - start.y;
-		if (!dragged && Math.hypot(dx, dy) < DRAG_START) return;
-		dragged = true;
-		moveIcon({ left: start.left + dx, top: start.top + dy });
-	});
-	const finish = () => {
-		if (start && dragged) {
-			const { left, top } = icon.getBoundingClientRect();
-			settings().position = { left, top };
-			context().saveSettingsDebounced();
-		}
-		start = null;
-	};
-	icon.addEventListener('pointerup', finish);
-	icon.addEventListener('pointercancel', finish);
-	icon.addEventListener('click', () => {
-		// The browser sends a click after a drag as well
-		if (!dragged) togglePanel();
-		dragged = false;
-	});
+/** @param {string | undefined} chatId nothing while no chat is open */
+function showInMenu(chatId) {
+	menuBox.hidden = !chatId;
+	if (!chatId) togglePanel(false);
 }
 
 // ---------------------------------------------------------------- start
@@ -250,14 +223,8 @@ function init() {
 	const root = element('div', '');
 	root.id = 'lorebook_monitor';
 
-	icon = element('button', '');
-	icon.id = 'lbm_icon';
-	icon.type = 'button';
-	badge = element('span', 'lbm_badge');
-	icon.append(element('i', 'fa-solid fa-book-open'), badge);
-
 	buildPanel();
-	root.append(icon, panel);
+	root.append(panel);
 	// SillyTavern closes an open drawer on any press outside it. Without this a click on an entry would first
 	// close the lorebook editor that it is about to use.
 	for (const event of ['mousedown', 'touchstart']) {
@@ -265,12 +232,13 @@ function init() {
 	}
 	document.body.append(root);
 
-	makeDraggable();
-	moveIcon();
-	window.addEventListener('resize', () => moveIcon());
+	buildMenuItem();
+	window.addEventListener('resize', movePanel);
+	new ResizeObserver(movePanel).observe(document.getElementById('send_form')); // it grows with the message
 	render();
 
-	const { eventSource, eventTypes } = context();
+	const { eventSource, eventTypes, getCurrentChatId } = context();
+	showInMenu(getCurrentChatId());
 	startMonitor({
 		eventSource,
 		eventTypes,
@@ -286,6 +254,7 @@ function init() {
 			result = null;
 			render();
 		}
+		showInMenu(chatId);
 	});
 }
 
